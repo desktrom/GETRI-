@@ -1,0 +1,203 @@
+Conditional Statements & Loops
+
+Example 1 – Check employee salary
+Business requirement: Check whether employee 100 earns more than 10,000.
+
+DECLARE
+    v_salary HR.EMPLOYEES.SALARY%TYPE;
+BEGIN
+    SELECT SALARY
+    INTO v_salary
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = 100;
+
+    IF v_salary > 10000 THEN
+        DBMS_OUTPUT.PUT_LINE('High Salary Employee');
+    END IF;
+END;
+/
+
+Topic 2. IF-ELSE
+Business requirement: Determine whether an employee earns more than 10,000.
+
+DECLARE
+    v_salary NUMBER;
+BEGIN
+    SELECT SALARY
+    INTO v_salary
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = 101;
+
+    IF v_salary >= 10000 THEN
+        DBMS_OUTPUT.PUT_LINE('Eligible for Premium Benefits');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Standard Benefits');
+    END IF;
+END;
+/
+
+Example 3 – Salary categorization
+Business requirement:
+Salary	Category
+Above 15000	High
+10000–15000	Medium
+5000–9999	Low
+Below 5000	Entry Level
+
+DECLARE
+    v_salary NUMBER;
+BEGIN
+    SELECT SALARY
+    INTO v_salary
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = 100;
+
+    IF v_salary > 15000 THEN
+        DBMS_OUTPUT.PUT_LINE('High Salary');
+
+    ELSIF v_salary >= 10000 THEN
+        DBMS_OUTPUT.PUT_LINE('Medium Salary');
+
+    ELSIF v_salary >= 5000 THEN
+        DBMS_OUTPUT.PUT_LINE('Low Salary');
+
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Entry Level');
+    END IF;
+END;
+/
+
+Nested IF
+Explain that one IF condition can be placed inside another IF condition.
+Example 4 – Employee promotion eligibility
+Business requirement:
+- Salary must be greater than 10,000.
+- Employee must have worked for at least five years.
+
+DECLARE
+    v_salary NUMBER;
+    v_hire_date DATE;
+    v_experience NUMBER;
+BEGIN
+    SELECT SALARY, HIRE_DATE
+    INTO v_salary, v_hire_date
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = 100;
+
+    v_experience :=
+        MONTHS_BETWEEN(SYSDATE, v_hire_date) / 12;
+
+    IF v_salary > 10000 THEN
+
+        IF v_experience >= 5 THEN
+            DBMS_OUTPUT.PUT_LINE('Eligible for Promotion');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Insufficient Experience');
+        END IF;
+
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Salary Criteria Not Met');
+    END IF;
+END;
+/
+
+CASE statement
+Explain:
+
+CASE is used when we need to select one result from multiple alternatives.
+Example 5 – Job role identification
+Use HR.JOBS to explain different job roles.
+
+DECLARE
+    v_job_id HR.EMPLOYEES.JOB_ID%TYPE;
+BEGIN
+    SELECT JOB_ID
+    INTO v_job_id
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = 100;
+
+    CASE v_job_id
+        WHEN 'AD_PRES' THEN
+            DBMS_OUTPUT.PUT_LINE('President');
+
+        WHEN 'AD_VP' THEN
+            DBMS_OUTPUT.PUT_LINE('Administration Vice President');
+
+        WHEN 'IT_PROG' THEN
+            DBMS_OUTPUT.PUT_LINE('Programmer');
+
+        WHEN 'FI_ACCOUNT' THEN
+            DBMS_OUTPUT.PUT_LINE('Financial Accountant');
+
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Other Job Role');
+    END CASE;
+END;
+/
+
+
+
+#EXIT command
+
+BEGIN
+    FOR i IN 1..10 LOOP
+        DBMS_OUTPUT.PUT_LINE('Number: ' || i);
+
+        IF i = 5 THEN
+            EXIT;
+        END IF;
+    END LOOP;
+END;
+
+EXIT WHEN – Exit based on a condition
+This is a shorter way to exit a loop when a condition becomes true.
+
+DECLARE
+    v_counter NUMBER := 1;
+BEGIN
+    LOOP
+        DBMS_OUTPUT.PUT_LINE('Counter: ' || v_counter);
+
+        v_counter := v_counter + 1;
+
+        EXIT WHEN v_counter > 5;
+    END LOOP;
+END;
+
+CONTINUE – Skip the current iteration
+CONTINUE skips the remaining statements in the current iteration and moves to the next iteration.
+
+BEGIN
+    FOR i IN 1..10 LOOP
+
+        IF MOD(i, 2) = 0 THEN
+            CONTINUE;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('Odd Number: ' || i);
+
+    END LOOP;
+END;
+
+
+
+REAL TIME EXAMPLES
+
+DECLARE
+    CURSOR c_emp IS
+        SELECT employee_id, first_name, salary
+        FROM HR.EMPLOYEES
+        ORDER BY employee_id;
+BEGIN
+    FOR emp IN c_emp LOOP
+
+        CONTINUE WHEN emp.salary < 5000;
+
+        DBMS_OUTPUT.PUT_LINE(
+            emp.employee_id || ' - ' ||
+            emp.first_name || ' - ' ||
+            emp.salary
+        );
+
+    END LOOP;
+END;
